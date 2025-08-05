@@ -7,10 +7,11 @@ using UnityEngine;
 using UnityEngine.TextCore.Text;
 
 //TODO: Consider implementing Unity's Input System instead of using these legacy options. (https://www.youtube.com/watch?v=HmXU4dZbaMw)
+//TODO: Reconsider Jump mechanics
 public class PlayerMovement : MonoBehaviour
 {
     //Declaration of serialized field variables.
-    [SerializeField] private float speed; 
+    [SerializeField] private float speed;
     [SerializeField] private float jumpHeight;
     [SerializeField] private float maxJumpTime;
 
@@ -23,13 +24,13 @@ public class PlayerMovement : MonoBehaviour
     private float horizonalKeyValue;
     private bool spaceHeld;
 
-    
+
 
     //This method is called every time the script is created/ the game is launched.
-    private void Awake () 
+    private void Awake()
     {
         //Defines the rigidbody connected to the player.
-        body = GetComponent<Rigidbody2D>(); 
+        body = GetComponent<Rigidbody2D>();
 
         //Sets the parameters on the contact filter.
         GroundContactFilter.SetLayerMask(LayerMask.GetMask("Ground"));
@@ -37,7 +38,7 @@ public class PlayerMovement : MonoBehaviour
     }
 
     //Runs every single frame. Good for inputs.
-    private void Update() 
+    private void Update()
     {
         //Tracks if the character moves.
         horizonalKeyValue = Input.GetAxis("Horizontal");
@@ -48,39 +49,47 @@ public class PlayerMovement : MonoBehaviour
 
 
     //Runs automatically in-step with the physics engine.
-    private void FixedUpdate() 
+    private void FixedUpdate()
     {
         //Sets the body's force (Affected by Mass, Gravity, Friction, etc).
         body.AddForce(new Vector2(horizonalKeyValue * speed, 0));
 
         //Jumping
-        if (spaceHeld && isGrounded && !isJumping) 
+        playerJump();
+    }
+
+    private void playerJump()
+    {
+        if (spaceHeld && isGrounded && !isJumping)
         {
             Debug.Log("Blast off!");
             isJumping = true;
             jumpCounter = maxJumpTime;
-            body.AddForce(new Vector2(0, 4*jumpHeight), ForceMode2D.Impulse);
+            body.AddForce(new Vector2(0, 4 * jumpHeight), ForceMode2D.Impulse);
         }
-        else if (spaceHeld && isJumping && jumpCounter > 0) 
+        else if (spaceHeld && isJumping && jumpCounter > 0)
         {
             jumpCounter -= Time.deltaTime;
 
-            if (jumpCounter > maxJumpTime * (3/4)) {
+            if (jumpCounter > maxJumpTime * (3 / 4))
+            {
                 body.AddForce(new Vector2(0, jumpHeight), ForceMode2D.Impulse);
             }
-            else if (jumpCounter > maxJumpTime * (1/2)) {
-                body.AddForce(new Vector2(0, jumpHeight/2), ForceMode2D.Impulse);
+            else if (jumpCounter > maxJumpTime * (1 / 2))
+            {
+                body.AddForce(new Vector2(0, jumpHeight / 2), ForceMode2D.Impulse);
             }
-            else {
-                body.AddForce(new Vector2(0, jumpHeight/4), ForceMode2D.Impulse);
+            else
+            {
+                body.AddForce(new Vector2(0, jumpHeight / 4), ForceMode2D.Impulse);
             }
             Debug.Log("Extra Force!");
         }
-        else 
+        else
         {
             jumpCounter = 0;
             isJumping = false;
-        }    
+        }
     }
 
 }
